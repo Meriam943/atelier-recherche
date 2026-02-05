@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier Pratique — Maîtriser les Moteurs de Recherche</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:#0b1120; color:#e0e4ec; min-height:100vh; }
+
+/* Background */
+.bg { position:fixed; inset:0; z-index:0;
+  background: radial-gradient(ellipse at 30% 20%, rgba(59,130,246,0.08), transparent 60%),
+              radial-gradient(ellipse at 70% 80%, rgba(16,185,129,0.06), transparent 50%); }
+
+.container { position:relative; z-index:1; max-width:820px; margin:0 auto; padding:20px; }
+
+/* Header */
+.header { text-align:center; padding:30px 20px 24px; margin-bottom:24px;
+  background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(16,185,129,0.06));
+  border-radius:20px; border:1px solid rgba(59,130,246,0.15); }
+.header .badge { display:inline-block; background:rgba(59,130,246,0.15); color:#60a5fa;
+  padding:5px 14px; border-radius:20px; font-size:0.75rem; font-weight:600;
+  letter-spacing:1.5px; text-transform:uppercase; margin-bottom:10px; }
+.header h1 { font-family:'Syne',sans-serif; font-size:clamp(1.4rem,4vw,2rem); font-weight:800;
+  background:linear-gradient(135deg,#60a5fa,#34d399); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.header p { color:#8892a4; font-size:0.9rem; margin-top:6px; }
+
+/* Progress */
+.progress-row { display:flex; gap:6px; margin-bottom:20px; }
+.progress-dot { flex:1; height:6px; border-radius:3px; background:rgba(255,255,255,0.06); transition:background 0.4s; }
+.progress-dot.done { background:linear-gradient(90deg,#60a5fa,#34d399); }
+.progress-dot.current { background:rgba(59,130,246,0.4); animation:pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:0.5} 50%{opacity:1} }
+
+/* Mission Card */
+.mission-card { background:rgba(255,255,255,0.03); border-radius:16px;
+  border:1px solid rgba(255,255,255,0.07); overflow:hidden; margin-bottom:20px; }
+.mission-header { padding:20px 24px 16px; display:flex; justify-content:space-between; align-items:flex-start; }
+.mission-num { font-family:'Syne',sans-serif; font-size:0.8rem; font-weight:700; color:#60a5fa;
+  background:rgba(59,130,246,0.12); padding:4px 12px; border-radius:10px; }
+.mission-level { font-size:0.75rem; color:#6b7280; }
+
+/* Lesson Box */
+.lesson-box { margin:0 24px 20px; padding:16px 20px; border-radius:12px;
+  background:rgba(59,130,246,0.06); border:1px solid rgba(59,130,246,0.12); }
+.lesson-box h3 { font-family:'Syne',sans-serif; font-size:0.95rem; font-weight:700; color:#93c5fd; margin-bottom:8px; }
+.lesson-box p { font-size:0.88rem; line-height:1.65; color:#c5cad6; }
+.lesson-box code { background:rgba(0,0,0,0.3); color:#fbbf24; padding:2px 8px; border-radius:6px;
+  font-family:'Fira Code',monospace; font-size:0.85rem; }
+.lesson-box .example { margin-top:10px; padding:10px 14px; background:rgba(0,0,0,0.25);
+  border-radius:8px; font-family:'Fira Code',monospace; font-size:0.85rem; color:#34d399; }
+
+/* Scenario */
+.scenario { padding:0 24px 16px; }
+.scenario h4 { font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; color:#6b7280; margin-bottom:8px; }
+.scenario p { font-size:1rem; font-weight:500; line-height:1.6; color:#f0f2f5; }
+.scenario .hint { margin-top:8px; font-size:0.82rem; color:#9ca3af; font-style:italic; }
+
+/* Search Bar */
+.search-area { padding:0 24px 24px; }
+.google-bar { display:flex; align-items:center; background:#1a2035; border:2px solid rgba(255,255,255,0.1);
+  border-radius:24px; padding:4px 6px; transition:border-color 0.3s; }
+.google-bar:focus-within { border-color:rgba(59,130,246,0.5); }
+.google-icon { padding:8px 12px; font-size:1.2rem; }
+.google-bar input { flex:1; background:none; border:none; color:#e0e4ec; font-size:0.95rem;
+  font-family:'DM Sans',sans-serif; padding:10px 4px; outline:none; }
+.google-bar input::placeholder { color:#4b5563; }
+.search-btn { background:linear-gradient(135deg,#3b82f6,#2563eb); color:#fff; border:none;
+  padding:10px 20px; border-radius:20px; font-size:0.85rem; font-weight:600; cursor:pointer;
+  font-family:'DM Sans',sans-serif; transition:all 0.2s; white-space:nowrap; }
+.search-btn:hover { transform:scale(1.04); box-shadow:0 4px 20px rgba(59,130,246,0.3); }
+
+/* Feedback */
+.feedback { margin:0 24px 20px; padding:14px 18px; border-radius:12px; display:none; animation:fadeUp 0.4s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+.feedback.success { display:block; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.25); color:#6ee7b7; }
+.feedback.error { display:block; background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.2); color:#fca5a5; }
+.feedback.info { display:block; background:rgba(251,191,36,0.08); border:1px solid rgba(251,191,36,0.15); color:#fcd34d; }
+.feedback strong { color:#fff; }
+.feedback .tip { margin-top:6px; font-size:0.82rem; opacity:0.8; }
+
+/* Fake Results */
+.fake-results { margin:0 24px 20px; display:none; animation:fadeUp 0.5s ease; }
+.fake-results h5 { font-size:0.75rem; color:#6b7280; text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; }
+.fake-result { padding:12px 16px; background:rgba(255,255,255,0.02); border-radius:10px;
+  border:1px solid rgba(255,255,255,0.04); margin-bottom:8px; }
+.fake-result .url { font-size:0.78rem; color:#34d399; margin-bottom:3px; }
+.fake-result .title { font-size:0.92rem; color:#93c5fd; font-weight:600; margin-bottom:3px; }
+.fake-result .desc { font-size:0.82rem; color:#8892a4; line-height:1.5; }
+
+/* Next Button */
+.btn-next { display:none; margin:0 auto 24px; padding:12px 32px;
+  background:linear-gradient(135deg,#10b981,#059669); color:#fff; border:none;
+  border-radius:12px; font-size:0.95rem; font-weight:600; cursor:pointer;
+  font-family:'DM Sans',sans-serif; transition:all 0.2s; }
+.btn-next:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(16,185,129,0.3); }
+.btn-next.visible { display:block; }
+
+/* Sandbox */
+.sandbox-card { background:rgba(255,255,255,0.03); border-radius:16px;
+  border:1px solid rgba(255,255,255,0.07); padding:24px; margin-bottom:20px; }
+.sandbox-card h3 { font-family:'Syne',sans-serif; font-size:1.1rem; font-weight:700; color:#fbbf24; margin-bottom:12px; }
+.sandbox-card p { font-size:0.9rem; color:#c5cad6; line-height:1.6; margin-bottom:12px; }
+.operators-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin-bottom:16px; }
+.op-card { padding:10px 14px; background:rgba(0,0,0,0.2); border-radius:10px; cursor:pointer;
+  border:1px solid rgba(255,255,255,0.06); transition:all 0.2s; }
+.op-card:hover { border-color:rgba(251,191,36,0.3); background:rgba(251,191,36,0.05); }
+.op-card .op-code { font-family:'Fira Code',monospace; font-size:0.9rem; color:#fbbf24; font-weight:600; }
+.op-card .op-desc { font-size:0.78rem; color:#9ca3af; margin-top:3px; }
+.sandbox-input { width:100%; background:#1a2035; border:2px solid rgba(255,255,255,0.1);
+  border-radius:12px; padding:14px 18px; color:#e0e4ec; font-size:0.95rem;
+  font-family:'DM Sans',sans-serif; outline:none; transition:border-color 0.3s; }
+.sandbox-input:focus { border-color:rgba(251,191,36,0.4); }
+.sandbox-preview { margin-top:12px; padding:12px 16px; background:rgba(0,0,0,0.2);
+  border-radius:10px; font-family:'Fira Code',monospace; font-size:0.88rem; color:#60a5fa;
+  min-height:42px; word-break:break-all; }
+
+/* Complete screen */
+.complete-card { text-align:center; padding:40px 24px;
+  background:rgba(255,255,255,0.03); border-radius:20px; border:1px solid rgba(255,255,255,0.08); }
+.complete-card .emoji { font-size:3.5rem; margin-bottom:16px; }
+.complete-card h2 { font-family:'Syne',sans-serif; font-size:1.8rem; font-weight:800;
+  background:linear-gradient(135deg,#60a5fa,#34d399); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.complete-card p { color:#8892a4; font-size:0.95rem; margin-top:8px; line-height:1.6; max-width:500px; margin-left:auto; margin-right:auto; }
+.cheatsheet { text-align:left; margin:24px auto 0; max-width:500px; }
+.cheatsheet h4 { font-size:0.85rem; color:#6b7280; text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; }
+.cheat-row { display:flex; justify-content:space-between; padding:8px 12px; border-radius:8px;
+  margin-bottom:4px; font-size:0.85rem; }
+.cheat-row:nth-child(even) { background:rgba(255,255,255,0.03); }
+.cheat-row .op { font-family:'Fira Code',monospace; color:#fbbf24; font-weight:600; }
+.cheat-row .use { color:#9ca3af; }
+.btn-restart { margin-top:24px; padding:12px 32px;
+  background:linear-gradient(135deg,#3b82f6,#2563eb); color:#fff; border:none;
+  border-radius:12px; font-size:0.95rem; font-weight:600; cursor:pointer;
+  font-family:'DM Sans',sans-serif; transition:all 0.2s; }
+.btn-restart:hover { transform:translateY(-2px); }
+
+/* Tabs */
+.tabs { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+.tab-btn { padding:8px 18px; border-radius:10px; font-size:0.85rem; font-weight:600;
+  border:1px solid rgba(255,255,255,0.08); background:rgba(255,255,255,0.03);
+  color:#8892a4; cursor:pointer; transition:all 0.2s; font-family:'DM Sans',sans-serif; }
+.tab-btn:hover { border-color:rgba(59,130,246,0.3); color:#c5cad6; }
+.tab-btn.active { background:rgba(59,130,246,0.12); border-color:rgba(59,130,246,0.3); color:#60a5fa; }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+@media(max-width:600px) {
+  .google-bar { flex-wrap:wrap; }
+  .search-btn { margin-top:8px; width:100%; }
+  .operators-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="container">
+
+  <div class="header">
+    <div class="badge">Atelier pratique</div>
+    <h1>🔍 Maîtriser les Moteurs de Recherche</h1>
+    <p>Apprenez en pratiquant — construisez vos requêtes pas à pas</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('missions')">🎯 Missions guidées</button>
+    <button class="tab-btn" onclick="switchTab('sandbox')">🧪 Bac à sable libre</button>
+    <button class="tab-btn" onclick="switchTab('memo')">📋 Mémo des opérateurs</button>
+  </div>
+
+  <!-- ==================== TAB 1: MISSIONS ==================== -->
+  <div id="tab-missions" class="tab-content active">
+    <div class="progress-row" id="progressRow"></div>
+    <div id="missionArea"></div>
+    <button class="btn-next" id="btnNext" onclick="nextMission()">Mission suivante →</button>
+    <div id="completeArea" style="display:none"></div>
+  </div>
+
+  <!-- ==================== TAB 2: SANDBOX ==================== -->
+  <div id="tab-sandbox" class="tab-content">
+    <div class="sandbox-card">
+      <h3>🧪 Bac à sable — Construisez vos requêtes</h3>
+      <p>Cliquez sur un opérateur pour l'ajouter à votre requête, puis complétez avec vos propres mots-clés. Expérimentez librement !</p>
+
+      <div class="operators-grid">
+        <div class="op-card" onclick="insertOp('&quot;&quot;')"><div class="op-code">"..."</div><div class="op-desc">Expression exacte</div></div>
+        <div class="op-card" onclick="insertOp(' OR ')"><div class="op-code">OR</div><div class="op-desc">L'un ou l'autre</div></div>
+        <div class="op-card" onclick="insertOp(' -')"><div class="op-code">-mot</div><div class="op-desc">Exclure un mot</div></div>
+        <div class="op-card" onclick="insertOp('site:')"><div class="op-code">site:</div><div class="op-desc">Limiter à un site</div></div>
+        <div class="op-card" onclick="insertOp('filetype:')"><div class="op-code">filetype:</div><div class="op-desc">Type de fichier</div></div>
+        <div class="op-card" onclick="insertOp('intitle:')"><div class="op-code">intitle:</div><div class="op-desc">Dans le titre</div></div>
+        <div class="op-card" onclick="insertOp('intext:')"><div class="op-code">intext:</div><div class="op-desc">Dans le texte</div></div>
+        <div class="op-card" onclick="insertOp('language:')"><div class="op-code">language:</div><div class="op-desc">Filtrer par langue</div></div>
+      </div>
+
+      <input type="text" class="sandbox-input" id="sandboxInput" placeholder="Tapez votre requête ici..." oninput="updatePreview()">
+      <div class="sandbox-preview" id="sandboxPreview">Votre requête apparaîtra ici...</div>
+
+      <div style="margin-top:16px;">
+        <button class="search-btn" onclick="analyzeSandbox()" style="border-radius:12px; padding:10px 24px;">
+          🔍 Analyser ma requête
+        </button>
+        <button class="search-btn" onclick="clearSandbox()" style="border-radius:12px; padding:10px 24px; background:rgba(255,255,255,0.06); margin-left:8px;">
+          🗑 Effacer
+        </button>
+      </div>
+      <div class="feedback" id="sandboxFeedback" style="margin:16px 0 0;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: MEMO ==================== -->
+  <div id="tab-memo" class="tab-content">
+    <div class="sandbox-card">
+      <h3>📋 Mémo complet des opérateurs Google</h3>
+      <p>Gardez cette fiche sous les yeux pendant vos recherches !</p>
+
+      <div id="memoContent"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ==================== MISSIONS DATA ====================
+const missions = [
+  {
+    title: "La recherche simple",
+    level: "Découverte",
+    lesson: {
+      title: "📝 Comment fonctionne une recherche ?",
+      content: `Quand vous tapez des mots dans Google, le moteur cherche les pages contenant <strong>tous ces mots</strong>. Plus vos mots sont précis, meilleurs sont les résultats.<br><br>
+      <strong>Conseil :</strong> Utilisez des mots-clés spécifiques plutôt que des phrases longues.`,
+      example: "veille comptable"
+    },
+    scenario: "Vous devez trouver des informations sur la <strong>veille comptable</strong>. Tapez une requête simple avec des mots-clés pertinents.",
+    hint: "Tapez simplement les mots-clés principaux, sans phrase complète.",
+    validate: (q) => {
+      const lower = q.toLowerCase().trim();
+      return lower.includes("veille") && lower.includes("comptable") && lower.split(" ").length <= 5;
+    },
+    successMsg: "Parfait ! Avec des mots-clés simples et précis, Google trouve <strong>564 000 résultats</strong>. Mais on peut faire mieux avec des opérateurs...",
+    errorMsg: "Essayez avec des mots-clés simples : pensez aux termes essentiels de votre recherche.",
+    tipOnError: "💡 Astuce : pas besoin de taper une phrase complète. 2-3 mots-clés suffisent !",
+    results: [
+      { url:"www.compta-online.com", title:"Veille comptable : les dernières actualités", desc:"Retrouvez toute l'actualité comptable, fiscale et sociale..." },
+      { url:"www.expert-comptable.com", title:"La veille comptable en entreprise - Guide complet", desc:"Comment organiser une veille comptable efficace en 2024..." },
+    ]
+  },
+  {
+    title: "L'expression exacte",
+    level: "Opérateur 1",
+    lesson: {
+      title: "🎯 Les guillemets pour une expression exacte",
+      content: `En mettant des mots entre <code>"guillemets"</code>, Google cherche <strong>exactement cette expression</strong>, dans cet ordre précis.<br><br>
+      Sans guillemets, Google peut séparer vos mots et trouver des pages qui contiennent « veille » sur un paragraphe et « comptable » sur un autre.`,
+      example: '"veille comptable"'
+    },
+    scenario: "Vous cherchez des pages qui contiennent exactement l'expression <strong>\"plan comptable général\"</strong>. Utilisez les guillemets pour forcer cette expression exacte.",
+    hint: "Mettez l'expression entre guillemets : \"...\"",
+    validate: (q) => q.includes('"plan comptable') && q.includes('général"'),
+    successMsg: "Excellent ! Avec les guillemets, Google ne retourne QUE les pages contenant exactement cette expression. Le nombre de résultats baisse mais ils sont beaucoup plus pertinents !",
+    errorMsg: "N'oubliez pas d'entourer l'expression de guillemets pour forcer la recherche exacte.",
+    tipOnError: '💡 Tapez : "plan comptable général" (avec les guillemets)',
+    results: [
+      { url:"www.legifrance.gouv.fr", title:"Plan comptable général - Article 121-1", desc:"Le plan comptable général définit les normes comptables applicables..." },
+      { url:"www.compta-facile.com", title:"Le plan comptable général (PCG) : définition et contenu", desc:"Le plan comptable général est le document de référence..." },
+    ]
+  },
+  {
+    title: "L'opérateur OR",
+    level: "Opérateur 2",
+    lesson: {
+      title: "🔀 OR — chercher l'un OU l'autre",
+      content: `L'opérateur <code>OR</code> (en majuscules) dit à Google : « montre-moi les pages contenant le premier mot <strong>ou</strong> le deuxième (ou les deux) ».<br><br>
+      C'est utile quand un concept a plusieurs noms ou synonymes.`,
+      example: "comptabilité OR gestion"
+    },
+    scenario: "Vous cherchez des formations qui parlent soit de <strong>comptabilité</strong>, soit de <strong>gestion</strong>. Utilisez l'opérateur OR pour élargir votre recherche.",
+    hint: "Tapez les deux mots séparés par OR (en majuscules).",
+    validate: (q) => {
+      const upper = q.toUpperCase();
+      return upper.includes(" OR ") && (q.toLowerCase().includes("comptabilit") || q.toLowerCase().includes("gestion"));
+    },
+    successMsg: "Bravo ! Avec OR, vous obtenez les résultats des DEUX termes. C'est parfait pour ne rater aucune information quand un sujet a plusieurs appellations.",
+    errorMsg: "N'oubliez pas : OR doit être en MAJUSCULES et placé entre les deux termes.",
+    tipOnError: "💡 Format : mot1 OR mot2 — par exemple : comptabilité OR gestion",
+    results: [
+      { url:"www.formation-pro.fr", title:"Formation comptabilité et gestion - Catalogue 2024", desc:"Découvrez nos formations en comptabilité et gestion d'entreprise..." },
+      { url:"www.onisep.fr", title:"Les métiers de la comptabilité ou de la gestion", desc:"Fiche métier : comptable, gestionnaire, contrôleur de gestion..." },
+    ]
+  },
+  {
+    title: "Exclure des résultats",
+    level: "Opérateur 3",
+    lesson: {
+      title: "🚫 Le tiret (-) pour exclure un mot",
+      content: `Le signe <code>-</code> (tiret) collé devant un mot dit à Google : « <strong>supprime</strong> toutes les pages contenant ce mot ».<br><br>
+      Très utile pour éliminer les résultats non pertinents qui polluent votre recherche.`,
+      example: '"veille comptable" -PGI -DSN'
+    },
+    scenario: "Vous recherchez des infos sur la <strong>veille comptable</strong> mais vous ne voulez PAS voir de résultats sur les <strong>PGI</strong> ni les <strong>DSN</strong>. Combinez les guillemets et l'exclusion.",
+    hint: "Utilisez \"...\" pour l'expression exacte, puis -mot pour chaque exclusion.",
+    validate: (q) => q.includes('"') && q.includes("-PGI") || q.includes("-pgi") && (q.includes("-DSN") || q.includes("-dsn")),
+    successMsg: "Parfait ! Vous savez maintenant combiner les guillemets ET l'exclusion. C'est l'une des techniques les plus puissantes pour affiner vos recherches.",
+    errorMsg: "Pensez à combiner : guillemets pour l'expression exacte + tiret(-) collé au mot à exclure.",
+    tipOnError: '💡 Essayez : "veille comptable" -PGI -DSN',
+    results: [
+      { url:"www.compta-online.com", title:"Veille comptable 2024 : tendances et actualités", desc:"Les grandes tendances comptables de l'année, hors logiciels..." },
+      { url:"www.revue-fiduciaire.com", title:"Veille comptable et fiscale - Revue Fiduciaire", desc:"Actualités comptables, normes IFRS, réglementation..." },
+    ]
+  },
+  {
+    title: "Chercher sur un site précis",
+    level: "Opérateur 4",
+    lesson: {
+      title: "🌐 site: — limiter à un site web",
+      content: `L'opérateur <code>site:</code> restreint la recherche à un seul site ou domaine.<br><br>
+      Très pratique pour chercher dans un site qui a un mauvais moteur de recherche interne, ou pour explorer un site officiel.`,
+      example: "astuces BTS GPME site:gestion-online.com"
+    },
+    scenario: "Vous cherchez des <strong>cours de comptabilité</strong> mais uniquement sur le site <strong>compta-facile.com</strong>. Utilisez l'opérateur site: pour limiter vos résultats.",
+    hint: "Tapez vos mots-clés puis site:nomdusite.com (sans espace après site:)",
+    validate: (q) => q.toLowerCase().includes("site:compta-facile.com") && q.toLowerCase().includes("compt"),
+    successMsg: "Bravo ! Avec site:, vous transformez Google en moteur de recherche interne de n'importe quel site. Très utile pour les sites officiels !",
+    errorMsg: "N'oubliez pas : site: est collé au nom de domaine, sans espace. Ex : site:compta-facile.com",
+    tipOnError: "💡 Format : mots-clés site:nomdusite.com",
+    results: [
+      { url:"www.compta-facile.com/cours", title:"Cours de comptabilité gratuits - Compta-Facile", desc:"Tous nos cours de comptabilité classés par thème..." },
+      { url:"www.compta-facile.com/bases", title:"Les bases de la comptabilité - Compta-Facile", desc:"Débit, crédit, bilan, compte de résultat : tout comprendre..." },
+    ]
+  },
+  {
+    title: "Trouver un type de fichier",
+    level: "Opérateur 5",
+    lesson: {
+      title: "📄 filetype: — trouver des PDF, DOC, XLS...",
+      content: `L'opérateur <code>filetype:</code> permet de ne trouver QUE des fichiers d'un type précis.<br><br>
+      Parfait pour trouver des documents téléchargeables : cours en PDF, tableaux Excel, présentations PowerPoint...`,
+      example: "plan comptable filetype:pdf"
+    },
+    scenario: "Vous avez besoin du <strong>plan comptable</strong> au format <strong>PDF</strong> pour l'imprimer. Utilisez filetype: pour ne trouver que des PDF.",
+    hint: "Tapez vos mots-clés puis filetype:pdf",
+    validate: (q) => q.toLowerCase().includes("filetype:pdf") && q.toLowerCase().includes("plan") && q.toLowerCase().includes("comptable"),
+    successMsg: "Excellent ! Tous les résultats sont maintenant des fichiers PDF téléchargeables. Cette technique marche aussi avec : filetype:xlsx, filetype:pptx, filetype:doc...",
+    errorMsg: "Ajoutez filetype:pdf à votre recherche (collé, sans espace entre filetype: et pdf).",
+    tipOnError: "💡 Essayez : plan comptable filetype:pdf",
+    results: [
+      { url:"www.anc.gouv.fr/plan-comptable.pdf", title:"[PDF] Plan comptable général 2024 — ANC", desc:"Document officiel - 48 pages - Télécharger..." },
+      { url:"www.compta-facile.com/pcg.pdf", title:"[PDF] Plan comptable simplifié à imprimer", desc:"Version simplifiée du PCG au format A4..." },
+    ]
+  },
+  {
+    title: "Chercher dans le titre",
+    level: "Opérateur 6",
+    lesson: {
+      title: "🏷 intitle: — chercher dans le titre de la page",
+      content: `L'opérateur <code>intitle:</code> dit à Google : « le mot qui suit doit apparaître <strong>dans le titre</strong> de la page ».<br><br>
+      Les pages dont le titre contient votre mot-clé sont généralement les plus pertinentes car elles traitent du sujet en profondeur.`,
+      example: 'intitle:merchandising techniques'
+    },
+    scenario: "Vous cherchez des pages dont le <strong>titre</strong> contient le mot <strong>\"comptabilité\"</strong> et qui parlent de <strong>cours gratuits</strong>.",
+    hint: "Combinez intitle: avec d'autres mots-clés.",
+    validate: (q) => q.toLowerCase().includes("intitle:") && q.toLowerCase().includes("comptabilit") && (q.toLowerCase().includes("cours") || q.toLowerCase().includes("gratuit")),
+    successMsg: "Super ! Les résultats sont maintenant des pages spécialisées dont le titre mentionne explicitement la comptabilité. Beaucoup plus ciblé !",
+    errorMsg: "Utilisez intitle: collé au mot que vous voulez trouver dans le titre.",
+    tipOnError: "💡 Essayez : intitle:comptabilité cours gratuits",
+    results: [
+      { url:"www.formation-comptabilite.fr", title:"Comptabilité : 50 cours gratuits en ligne", desc:"Formation complète et gratuite en comptabilité générale..." },
+      { url:"www.coursera.org/comptabilite", title:"Comptabilité pour débutants - Cours gratuit", desc:"Apprenez les fondamentaux de la comptabilité..." },
+    ]
+  },
+  {
+    title: "Le défi combiné !",
+    level: "Maîtrise",
+    lesson: {
+      title: "🏆 Combiner plusieurs opérateurs",
+      content: `La vraie puissance arrive quand vous <strong>combinez</strong> les opérateurs !<br><br>
+      Vous pouvez mélanger guillemets + exclusion + site + filetype dans une seule requête pour obtenir des résultats ultra-précis.`,
+      example: '"formation professionnelle" filetype:pdf site:gouv.fr -obsolète'
+    },
+    scenario: "Défi : trouvez des documents <strong>PDF</strong> sur la <strong>\"formation professionnelle\"</strong> (expression exacte) publiés sur les sites du <strong>gouvernement</strong> (site:gouv.fr).",
+    hint: "Combinez les 3 opérateurs : \"...\" + filetype: + site:",
+    validate: (q) => q.includes('"formation professionnelle"') && q.toLowerCase().includes("filetype:pdf") && q.toLowerCase().includes("site:gouv.fr"),
+    successMsg: "🎉 BRAVO ! Vous maîtrisez maintenant l'art de la recherche avancée ! En combinant les opérateurs, vous trouvez en 10 secondes ce que d'autres mettraient 30 minutes à chercher.",
+    errorMsg: "Presque ! Combinez les 3 : guillemets pour l'expression exacte, filetype:pdf et site:gouv.fr",
+    tipOnError: '💡 Essayez : "formation professionnelle" filetype:pdf site:gouv.fr',
+    results: [
+      { url:"travail-emploi.gouv.fr/formation-pro.pdf", title:"[PDF] La formation professionnelle en France - 2024", desc:"Rapport officiel du Ministère du Travail — 120 pages..." },
+      { url:"education.gouv.fr/guide-fp.pdf", title:"[PDF] Guide de la formation professionnelle", desc:"Guide pratique pour les organismes de formation..." },
+    ]
+  }
+];
+
+// ==================== MEMO DATA ====================
+const memoData = [
+  { op: '"..."', desc: "Expression exacte", example: '"veille comptable"', expl: "Ne retourne que les pages contenant cette expression mot pour mot, dans cet ordre." },
+  { op: 'OR', desc: "L'un ou l'autre", example: 'comptabilité OR gestion', expl: "Retourne les pages contenant l'un des termes, l'autre, ou les deux." },
+  { op: '-mot', desc: "Exclure un terme", example: 'comptabilité -impôts', expl: "Supprime les pages contenant le mot exclu. Le tiret est collé au mot." },
+  { op: 'site:', desc: "Limiter à un site", example: 'formation site:gouv.fr', expl: "Ne cherche que sur le site ou domaine indiqué." },
+  { op: 'filetype:', desc: "Type de fichier", example: 'bilan filetype:pdf', expl: "Ne retourne que des fichiers du type spécifié (pdf, xlsx, doc, pptx...)." },
+  { op: 'intitle:', desc: "Dans le titre", example: 'intitle:comptabilité cours', expl: "Le mot doit apparaître dans le titre de la page web." },
+  { op: 'intext:', desc: "Dans le texte", example: 'intext:amortissement linéaire', expl: "Le mot doit apparaître dans le corps du texte de la page." },
+  { op: 'language:', desc: "Filtrer par langue", example: 'accounting language:français', expl: "Limite les résultats aux pages rédigées dans la langue choisie." },
+  { op: 'inurl:', desc: "Dans l'adresse web", example: 'inurl:formation comptabilite', expl: "Le mot doit apparaître dans l'URL de la page." },
+  { op: 'link:', desc: "Dans les liens", example: 'link:compta-facile.com', expl: "Trouve les pages qui contiennent un lien vers le site indiqué." },
+];
+
+// ==================== ENGINE ====================
+let currentMission = 0;
+let missionCompleted = false;
+
+function init() {
+  currentMission = 0; missionCompleted = false;
+  renderProgress(); renderMission(); buildMemo();
+  document.getElementById('completeArea').style.display = 'none';
+  document.getElementById('btnNext').classList.remove('visible');
+}
+
+function renderProgress() {
+  const row = document.getElementById('progressRow');
+  row.innerHTML = '';
+  missions.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'progress-dot' + (i < currentMission ? ' done' : i === currentMission ? ' current' : '');
+    row.appendChild(dot);
+  });
+}
+
+function renderMission() {
+  const m = missions[currentMission];
+  missionCompleted = false;
+  document.getElementById('btnNext').classList.remove('visible');
+
+  document.getElementById('missionArea').innerHTML = `
+    <div class="mission-card">
+      <div class="mission-header">
+        <span class="mission-num">Mission ${currentMission + 1}</span>
+        <span class="mission-level">${m.level}</span>
+      </div>
+
+      <div class="lesson-box">
+        <h3>${m.lesson.title}</h3>
+        <p>${m.lesson.content}</p>
+        <div class="example">Exemple : ${m.lesson.example}</div>
+      </div>
+
+      <div class="scenario">
+        <h4>🎯 Votre mission</h4>
+        <p>${m.scenario}</p>
+        <p class="hint">💡 ${m.hint}</p>
+      </div>
+
+      <div class="search-area">
+        <div class="google-bar">
+          <span class="google-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Tapez votre requête Google ici..."
+            onkeydown="if(event.key==='Enter')checkAnswer()">
+          <button class="search-btn" onclick="checkAnswer()">Rechercher</button>
+        </div>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+      <div class="fake-results" id="fakeResults">
+        <h5>Résultats simulés</h5>
+        ${m.results.map(r => `
+          <div class="fake-result">
+            <div class="url">${r.url}</div>
+            <div class="title">${r.title}</div>
+            <div class="desc">${r.desc}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function checkAnswer() {
+  if (missionCompleted) return;
+  const input = document.getElementById('searchInput');
+  const q = input.value.trim();
+  if (!q) return;
+
+  const m = missions[currentMission];
+  const fb = document.getElementById('feedback');
+  const results = document.getElementById('fakeResults');
+
+  if (m.validate(q)) {
+    missionCompleted = true;
+    fb.className = 'feedback success';
+    fb.innerHTML = `<strong>✅ Bravo !</strong> ${m.successMsg}`;
+    results.style.display = 'block';
+    input.style.borderColor = 'rgba(16,185,129,0.5)';
+
+    if (currentMission < missions.length - 1) {
+      document.getElementById('btnNext').classList.add('visible');
+      document.getElementById('btnNext').textContent = 'Mission suivante →';
+    } else {
+      document.getElementById('btnNext').classList.add('visible');
+      document.getElementById('btnNext').textContent = 'Voir le bilan 🎓';
+    }
+  } else {
+    fb.className = 'feedback error';
+    fb.innerHTML = `<strong>🔄 Pas encore...</strong> ${m.errorMsg}<div class="tip">${m.tipOnError}</div>`;
+    results.style.display = 'none';
+  }
+}
+
+function nextMission() {
+  currentMission++;
+  if (currentMission < missions.length) {
+    renderProgress(); renderMission();
+  } else {
+    showComplete();
+  }
+}
+
+function showComplete() {
+  document.getElementById('missionArea').innerHTML = '';
+  document.getElementById('btnNext').classList.remove('visible');
+  renderProgress();
+
+  document.getElementById('completeArea').style.display = 'block';
+  document.getElementById('completeArea').innerHTML = `
+    <div class="complete-card">
+      <div class="emoji">🎓</div>
+      <h2>Atelier terminé !</h2>
+      <p>Vous maîtrisez maintenant les opérateurs de recherche Google. Utilisez-les au quotidien pour trouver l'information en un éclair !</p>
+
+      <div class="cheatsheet">
+        <h4>📋 Votre aide-mémoire</h4>
+        ${memoData.slice(0,8).map(m => `
+          <div class="cheat-row">
+            <span class="op">${m.op}</span>
+            <span class="use">${m.desc}</span>
+          </div>
+        `).join('')}
+      </div>
+
+      <p style="margin-top:20px; font-size:0.85rem;">💡 Continuez à pratiquer dans le <strong>Bac à sable</strong> !</p>
+      <button class="btn-restart" onclick="init()">🔄 Recommencer l'atelier</button>
+    </div>
+  `;
+}
+
+// ==================== TAB SWITCHING ====================
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+// ==================== SANDBOX ====================
+function insertOp(op) {
+  const input = document.getElementById('sandboxInput');
+  const pos = input.selectionStart || input.value.length;
+  input.value = input.value.slice(0, pos) + op + input.value.slice(pos);
+  input.focus();
+  updatePreview();
+}
+
+function updatePreview() {
+  const val = document.getElementById('sandboxInput').value;
+  const preview = document.getElementById('sandboxPreview');
+  if (!val) { preview.innerHTML = 'Votre requête apparaîtra ici...'; return; }
+
+  let highlighted = val
+    .replace(/(".*?")/g, '<span style="color:#34d399">$1</span>')
+    .replace(/\bOR\b/g, '<span style="color:#f59e0b; font-weight:700">OR</span>')
+    .replace(/(-\w+)/g, '<span style="color:#ef4444">$1</span>')
+    .replace(/(site:\S+)/g, '<span style="color:#a78bfa">$1</span>')
+    .replace(/(filetype:\S+)/g, '<span style="color:#fb923c">$1</span>')
+    .replace(/(intitle:\S*)/g, '<span style="color:#38bdf8">$1</span>')
+    .replace(/(intext:\S*)/g, '<span style="color:#38bdf8">$1</span>')
+    .replace(/(language:\S*)/g, '<span style="color:#e879f9">$1</span>');
+
+  preview.innerHTML = highlighted;
+}
+
+function analyzeSandbox() {
+  const val = document.getElementById('sandboxInput').value.trim();
+  const fb = document.getElementById('sandboxFeedback');
+  if (!val) { fb.className = 'feedback info'; fb.innerHTML = 'Tapez une requête pour l\'analyser !'; return; }
+
+  let ops = [];
+  if (val.includes('"')) ops.push('✅ <strong>Guillemets</strong> — expression exacte détectée');
+  if (val.toUpperCase().includes(' OR ')) ops.push('✅ <strong>OR</strong> — recherche alternative détectée');
+  if (val.match(/-\w/)) ops.push('✅ <strong>Exclusion (-)</strong> — terme(s) exclu(s) détecté(s)');
+  if (val.includes('site:')) ops.push('✅ <strong>site:</strong> — limitation à un domaine');
+  if (val.includes('filetype:')) ops.push('✅ <strong>filetype:</strong> — recherche de fichier spécifique');
+  if (val.includes('intitle:')) ops.push('✅ <strong>intitle:</strong> — recherche dans les titres');
+  if (val.includes('intext:')) ops.push('✅ <strong>intext:</strong> — recherche dans le texte');
+  if (val.includes('language:')) ops.push('✅ <strong>language:</strong> — filtre de langue');
+
+  if (ops.length === 0) {
+    fb.className = 'feedback info';
+    fb.innerHTML = `<strong>Recherche simple</strong> — Aucun opérateur détecté. Essayez d'ajouter des opérateurs pour affiner votre recherche !`;
+  } else {
+    fb.className = 'feedback success';
+    fb.innerHTML = `<strong>🔍 Analyse de votre requête :</strong><br><br>${ops.join('<br>')}
+    <div class="tip">Nombre d'opérateurs utilisés : ${ops.length} — ${ops.length >= 3 ? 'Requête avancée, bravo !' : ops.length >= 2 ? 'Bon début, vous pouvez en combiner davantage !' : 'Essayez d\'en combiner plusieurs !'}</div>`;
+  }
+}
+
+function clearSandbox() {
+  document.getElementById('sandboxInput').value = '';
+  document.getElementById('sandboxPreview').innerHTML = 'Votre requête apparaîtra ici...';
+  document.getElementById('sandboxFeedback').className = 'feedback';
+}
+
+// ==================== MEMO ====================
+function buildMemo() {
+  document.getElementById('memoContent').innerHTML = memoData.map(m => `
+    <div style="padding:16px; margin-bottom:10px; background:rgba(0,0,0,0.2); border-radius:12px; border:1px solid rgba(255,255,255,0.04);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-family:'Fira Code',monospace; font-size:1rem; color:#fbbf24; font-weight:700;">${m.op}</span>
+        <span style="font-size:0.8rem; color:#60a5fa; font-weight:600;">${m.desc}</span>
+      </div>
+      <div style="font-size:0.85rem; color:#9ca3af; margin-bottom:6px;">${m.expl}</div>
+      <div style="padding:8px 12px; background:rgba(0,0,0,0.25); border-radius:8px; font-family:'Fira Code',monospace; font-size:0.85rem; color:#34d399;">${m.example}</div>
+    </div>
+  `).join('');
+}
+
+// ==================== INIT ====================
+init();
+</script>
+</body>
+</html>
